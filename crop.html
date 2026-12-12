@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crop, Rotate & Flip Images Online | PixelShrink</title>
+  <meta name="description" content="Crop images to 1:1, 16:9, or 4:5 aspect ratios, rotate 90 degrees, and flip photos horizontally or vertically in your browser." />
+  <style>
+    :root {
+      --primary: #f59e0b;
+      --primary-dark: #d97706;
+      --accent: #4f46e5;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: rgba(148, 163, 184, 0.25);
+      --glass: rgba(255, 255, 255, 0.84);
+      --glass-strong: rgba(255, 255, 255, 0.96);
+      --shadow: 0 20px 45px -20px rgba(245, 158, 11, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.15), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(79, 70, 229, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.10), transparent 45%),
+        #f8fafc;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.78);
+      border-bottom: 1px solid var(--line);
+      padding: 0.95rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-decoration: none;
+      background: linear-gradient(90deg, var(--accent), var(--primary-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 0.48rem 1rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 2.2rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #b45309;
+      background: var(--glass-strong);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      box-shadow: 0 6px 18px -8px rgba(245, 158, 11, 0.28);
+      margin-bottom: 0.85rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 2.75rem);
+      font-weight: 850;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+      margin-bottom: 0.55rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--primary-dark), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+      font-size: 0.98rem;
+    }
+
+    .panel {
+      backdrop-filter: blur(14px);
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.4rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: #334155;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip:hover, .chip.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 14px -6px rgba(217, 119, 6, 0.55);
+    }
+
+    .drop-box {
+      backdrop-filter: blur(14px);
+      background: var(--glass);
+      border: 2px dashed rgba(245, 158, 11, 0.55);
+      border-radius: 24px;
+      padding: 3.1rem 1.4rem;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.22s ease;
+    }
+
+    .drop-box:hover, .drop-box.drag {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .drop-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 0.9rem;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(79, 70, 229, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .drop-box h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+
+    .drop-box p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    #fileInput { display: none; }
+
+    .workspace {
+      display: none;
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 1.5rem;
+      margin-top: 1.4rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .canvas-wrap {
+      max-width: 100%;
+      overflow: auto;
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 460px;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .ws-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .dim-pill {
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 0.65rem 1.25rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      box-shadow: 0 8px 18px -8px rgba(217, 119, 6, 0.6);
+      transition: transform 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-light {
+      background: #f1f5f9;
+      color: #334155;
+      box-shadow: none;
+    }
+
+    .seo-card {
+      backdrop-filter: blur(12px);
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1.65rem 1.85rem;
+      margin-top: 2.2rem;
+    }
+
+    .seo-card h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .seo-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">⚡ PixelShrink</a>
+    <a href="index.html" class="back-btn">← All Services</a>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="badge">✂️ Smart Aspect Ratio &amp; Transform • 100% Private</div>
+      <h1>Crop, Rotate &amp; Flip <span>With Live Preview</span></h1>
+      <p>Frame your photos for Instagram, YouTube, or websites using instant aspect ratios and one-click rotation controls.</p>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <div class="chip-group" id="ratioChips">
+          <button type="button" class="chip active" data-ratio="original">Original Ratio</button>
+          <button type="button" class="chip" data-ratio="1">1:1 Square</button>
+          <button type="button" class="chip" data-ratio="1.7777">16:9 Widescreen</button>
+          <button type="button" class="chip" data-ratio="0.8">4:5 Portrait</button>
+          <button type="button" class="chip" data-ratio="1.3333">4:3 Standard</button>
+        </div>
+
+        <div class="chip-group">
+          <button type="button" class="chip" id="rotateBtn">↻ Rotate 90°</button>
+          <button type="button" class="chip" id="flipHBtn">⇄ Flip H</button>
+          <button type="button" class="chip" id="flipVBtn">⇅ Flip V</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drop-box" id="dropBox">
+      <div class="drop-icon">✂️</div>
+      <h3>Drop an image here or click to browse</h3>
+      <p>Supports JPG, PNG, and WebP • Instant crop &amp; transform preview</p>
+      <input type="file" id="fileInput" accept="image/*" />
+    </div>
+
+    <div class="workspace" id="workspace">
+      <div class="canvas-wrap">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+      <div class="ws-footer">
+        <span class="dim-pill" id="dimText">Output: 0 × 0 px</span>
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-light" id="newImgBtn">Change Image</button>
+          <button type="button" class="btn" id="downloadBtn">⬇ Download Cropped Image</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="seo-card">
+      <h2>Fast Browser-Based Photo Cropper &amp; Rotator</h2>
+      <p>Quickly fix sideways photos or center-crop images into standard 1:1 square, 4:5 social feed, or 16:9 banner formats without installing heavy desktop editors.</p>
+    </section>
+  </main>
+
+  <script>
+    const ratioChips = document.querySelectorAll('#ratioChips .chip');
+    const rotateBtn = document.getElementById('rotateBtn');
+    const flipHBtn = document.getElementById('flipHBtn');
+    const flipVBtn = document.getElementById('flipVBtn');
+    const dropBox = document.getElementById('dropBox');
+    const fileInput = document.getElementById('fileInput');
+    const workspace = document.getElementById('workspace');
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+    const dimText = document.getElementById('dimText');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const newImgBtn = document.getElementById('newImgBtn');
+
+    let sourceImg = null;
+    let fileName = 'cropped-image';
+    let ratio = 'original';
+    let angle = 0;
+    let flipH = 1;
+    let flipV = 1;
+
+    ratioChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        ratioChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        ratio = chip.dataset.ratio;
+        render();
+      });
+    });
+
+    rotateBtn.addEventListener('click', () => {
+      angle = (angle + 90) % 360;
+      render();
+    });
+
+    flipHBtn.addEventListener('click', () => {
+      flipH *= -1;
+      render();
+    });
+
+    flipVBtn.addEventListener('click', () => {
+      flipV *= -1;
+      render();
+    });
+
+    dropBox.addEventListener('click', () => fileInput.click());
+    newImgBtn.addEventListener('click', () => fileInput.click());
+    dropBox.addEventListener('dragover', (e) => { e.preventDefault(); dropBox.classList.add('drag'); });
+    dropBox.addEventListener('dragleave', () => dropBox.classList.remove('drag'));
+    dropBox.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropBox.classList.remove('drag');
+      if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) loadFile(e.target.files[0]);
+    });
+
+    function loadFile(file) {
+      if (!file.type.startsWith('image/')) return;
+      fileName = file.name.replace(/\.[^/.]+$/, '');
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          sourceImg = img;
+          angle = 0;
+          flipH = 1;
+          flipV = 1;
+          dropBox.style.display = 'none';
+          workspace.style.display = 'block';
+          render();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function render() {
+      if (!sourceImg) return;
+
+      // Step 1: Rotate & Flip onto temporary canvas
+      const isSwapped = angle === 90 || angle === 270;
+      const rotW = isSwapped ? sourceImg.height : sourceImg.width;
+      const rotH = isSwapped ? sourceImg.width : sourceImg.height;
+
+      const temp = document.createElement('canvas');
+      temp.width = rotW;
+      temp.height = rotH;
+      const tCtx = temp.getContext('2d');
+
+      tCtx.translate(rotW / 2, rotH / 2);
+      tCtx.rotate((angle * Math.PI) / 180);
+      tCtx.scale(flipH, flipV);
+      tCtx.drawImage(sourceImg, -sourceImg.width / 2, -sourceImg.height / 2);
+
+      // Step 2: Center crop to selected aspect ratio
+      let cropW = rotW;
+      let cropH = rotH;
+
+      if (ratio !== 'original') {
+        const targetRatio = parseFloat(ratio);
+        const currentRatio = rotW / rotH;
+        if (currentRatio > targetRatio) {
+          cropW = Math.round(rotH * targetRatio);
+        } else {
+          cropH = Math.round(rotW / targetRatio);
+        }
+      }
+
+      const sx = Math.round((rotW - cropW) / 2);
+      const sy = Math.round((rotH - cropH) / 2);
+
+      canvas.width = cropW;
+      canvas.height = cropH;
+      ctx.clearRect(0, 0, cropW, cropH);
+      ctx.drawImage(temp, sx, sy, cropW, cropH, 0, 0, cropW, cropH);
+
+      dimText.textContent = `Output: ${cropW} × ${cropH} px`;
+    }
+
+    downloadBtn.addEventListener('click', () => {
+      if (!sourceImg) return;
+      canvas.toBlob((blob) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${fileName}-edited.png`;
+        a.click();
+      }, 'image/png');
+    });
+  </script>
+</body>
+</html>

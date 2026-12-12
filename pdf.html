@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Images to PDF Converter — Combine Photos into PDF | PixelShrink</title>
+  <meta name="description" content="Convert JPG, PNG, and WebP images into a single high-resolution PDF document online. 100% private browser-based PDF maker with page size and orientation options." />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #ef4444;
+      --primary-dark: #dc2626;
+      --accent: #4f46e5;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: rgba(148, 163, 184, 0.25);
+      --glass: rgba(255, 255, 255, 0.84);
+      --glass-strong: rgba(255, 255, 255, 0.96);
+      --shadow: 0 20px 45px -20px rgba(239, 68, 68, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(239, 68, 68, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(79, 70, 229, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.10), transparent 45%),
+        #f8fafc;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.78);
+      border-bottom: 1px solid var(--line);
+      padding: 0.95rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-decoration: none;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 0.48rem 1rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 2.2rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--glass-strong);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      box-shadow: 0 6px 18px -8px rgba(239, 68, 68, 0.25);
+      margin-bottom: 0.85rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 2.75rem);
+      font-weight: 850;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+      margin-bottom: 0.55rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--primary-dark), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+      font-size: 0.98rem;
+    }
+
+    .panel {
+      backdrop-filter: blur(14px);
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.4rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.15rem;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    select, input[type="text"] {
+      padding: 0.65rem 0.8rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+    }
+
+    .drop-box {
+      backdrop-filter: blur(14px);
+      background: var(--glass);
+      border: 2px dashed rgba(239, 68, 68, 0.5);
+      border-radius: 24px;
+      padding: 3.1rem 1.4rem;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.22s ease;
+    }
+
+    .drop-box:hover, .drop-box.drag {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .drop-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 0.9rem;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), rgba(79, 70, 229, 0.12));
+      border: 1px solid rgba(239, 68, 68, 0.24);
+    }
+
+    .drop-box h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+
+    .drop-box p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    #fileInput { display: none; }
+
+    .actions {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1rem 1.3rem;
+      margin: 1.4rem 0;
+      box-shadow: 0 10px 25px -15px rgba(15, 23, 42, 0.15);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 0.65rem 1.25rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      box-shadow: 0 8px 18px -8px rgba(239, 68, 68, 0.55);
+      transition: transform 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-light {
+      background: #f1f5f9;
+      color: #334155;
+      box-shadow: none;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 1rem;
+    }
+
+    .page-card {
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 0.75rem;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 8px 20px -15px rgba(15, 23, 42, 0.2);
+    }
+
+    .page-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .page-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .seo-card {
+      backdrop-filter: blur(12px);
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1.65rem 1.85rem;
+      margin-top: 2.2rem;
+    }
+
+    .seo-card h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .seo-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">⚡ PixelShrink</a>
+    <a href="index.html" class="back-btn">← All Services</a>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="badge">📄 Instant Document Builder • Zero Server Uploads</div>
+      <h1>Combine Images into a <span>Single Clean PDF</span></h1>
+      <p>Turn receipts, scanned notes, or photos into an organized multi-page PDF document right inside your browser.</p>
+    </div>
+
+    <div class="panel">
+      <div class="grid">
+        <div class="field">
+          <label for="pageSize">Page Size</label>
+          <select id="pageSize">
+            <option value="a4">A4 Document (Standard)</option>
+            <option value="letter">US Letter</option>
+            <option value="fit">Fit to Image Size</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="orientation">Page Orientation</label>
+          <select id="orientation">
+            <option value="p">Portrait (Vertical)</option>
+            <option value="l">Landscape (Horizontal)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="marginSelect">Page Margin</label>
+          <select id="marginSelect">
+            <option value="10">Standard Margin (10mm)</option>
+            <option value="0">Borderless (0mm)</option>
+            <option value="20">Wide Margin (20mm)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pdfName">Output File Name</label>
+          <input type="text" id="pdfName" value="PixelShrink-Document" placeholder="Enter PDF name" />
+        </div>
+      </div>
+    </div>
+
+    <div class="drop-box" id="dropBox">
+      <div class="drop-icon">📄</div>
+      <h3>Drop your images here or click to browse</h3>
+      <p>Supports JPG, PNG, and WebP • Each image becomes a crisp PDF page</p>
+      <input type="file" id="fileInput" accept="image/*" multiple />
+    </div>
+
+    <div class="actions" id="actions">
+      <span id="countText" style="font-weight:800;">0 page(s) ready</span>
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+        <button type="button" class="btn btn-light" id="clearBtn">Clear All</button>
+        <button type="button" class="btn" id="generateBtn">⬇ Download PDF</button>
+      </div>
+    </div>
+
+    <div class="preview-grid" id="previewGrid"></div>
+
+    <section class="seo-card">
+      <h2>Create Multi-Page PDFs From Photos Securely</h2>
+      <p>Whether you are compiling study notes, invoices, or ID scans, PixelShrink builds your PDF directly in your browser memory—no uploads, no file limits, and zero watermarks.</p>
+    </section>
+  </main>
+
+  <script>
+    const dropBox = document.getElementById('dropBox');
+    const fileInput = document.getElementById('fileInput');
+    const actions = document.getElementById('actions');
+    const countText = document.getElementById('countText');
+    const previewGrid = document.getElementById('previewGrid');
+    const generateBtn = document.getElementById('generateBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const pageSize = document.getElementById('pageSize');
+    const orientation = document.getElementById('orientation');
+    const marginSelect = document.getElementById('marginSelect');
+    const pdfName = document.getElementById('pdfName');
+
+    let pages = [];
+
+    dropBox.addEventListener('click', () => fileInput.click());
+    dropBox.addEventListener('dragover', (e) => { e.preventDefault(); dropBox.classList.add('drag'); });
+    dropBox.addEventListener('dragleave', () => dropBox.classList.remove('drag'));
+    dropBox.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropBox.classList.remove('drag');
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    function handleFiles(fileList) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            pages.push({
+              name: file.name,
+              dataUrl: ev.target.result,
+              w: img.width,
+              h: img.height
+            });
+            renderPages();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPages() {
+      previewGrid.innerHTML = '';
+      if (!pages.length) {
+        actions.style.display = 'none';
+        return;
+      }
+      actions.style.display = 'flex';
+      countText.textContent = `${pages.length} page(s) ready`;
+
+      pages.forEach((p, idx) => {
+        previewGrid.insertAdjacentHTML('beforeend', `
+          <div class="page-card">
+            <span class="page-badge">Page ${idx + 1}</span>
+            <button type="button" class="remove-btn" onclick="removePage(${idx})">×</button>
+            <img src="${p.dataUrl}" alt="Page ${idx + 1}" />
+            <div class="page-name">${p.name}</div>
+          </div>
+        `);
+      });
+    }
+
+    window.removePage = function(index) {
+      pages.splice(index, 1);
+      renderPages();
+    };
+
+    generateBtn.addEventListener('click', async () => {
+      if (!pages.length || !window.jspdf) return;
+      const { jsPDF } = window.jspdf;
+      const sizeMode = pageSize.value;
+      const orient = orientation.value;
+      const margin = parseInt(marginSelect.value, 10);
+
+      let doc = null;
+
+      for (let i = 0; i < pages.length; i++) {
+        const p = pages[i];
+        // Convert image to clean JPEG via canvas so WebP/PNG transparency renders cleanly
+        const canvas = document.createElement('canvas');
+        canvas.width = p.w;
+        canvas.height = p.h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, p.w, p.h);
+        const tempImg = new Image();
+        tempImg.src = p.dataUrl;
+        await new Promise(res => { tempImg.onload = res; if (tempImg.complete) res(); });
+        ctx.drawImage(tempImg, 0, 0);
+        const jpegData = canvas.toDataURL('image/jpeg', 0.92);
+
+        if (sizeMode === 'fit') {
+          const pxToMm = 0.264583;
+          const wMm = p.w * pxToMm;
+          const hMm = p.h * pxToMm;
+          const pageOrient = wMm > hMm ? 'l' : 'p';
+          if (i === 0) {
+            doc = new jsPDF({ orientation: pageOrient, unit: 'mm', format: [wMm, hMm] });
+          } else {
+            doc.addPage([wMm, hMm], pageOrient);
+          }
+          doc.addImage(jpegData, 'JPEG', 0, 0, wMm, hMm);
+        } else {
+          if (i === 0) {
+            doc = new jsPDF({ orientation: orient, unit: 'mm', format: sizeMode });
+          } else {
+            doc.addPage(sizeMode, orient);
+          }
+          const pageW = doc.internal.pageSize.getWidth();
+          const pageH = doc.internal.pageSize.getHeight();
+          const availW = pageW - margin * 2;
+          const availH = pageH - margin * 2;
+
+          const ratio = Math.min(availW / p.w, availH / p.h);
+          const drawW = p.w * ratio;
+          const drawH = p.h * ratio;
+          const x = (pageW - drawW) / 2;
+          const y = (pageH - drawH) / 2;
+
+          doc.addImage(jpegData, 'JPEG', x, y, drawW, drawH);
+        }
+      }
+
+      const cleanName = (pdfName.value.trim() || 'PixelShrink-Document').replace(/\.pdf$/i, '');
+      doc.save(`${cleanName}.pdf`);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      pages = [];
+      renderPages();
+      fileInput.value = '';
+    });
+  </script>
+</body>
+</html>

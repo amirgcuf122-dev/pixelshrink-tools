@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelShrink — All-in-One Free Online Image Tools Suite</title>
+    <meta name="description" content="Free online image tools: Resize images, Compress & reduce file size, Convert WebP/JPG/PNG, Images to PDF, Crop & Rotate, and Add Watermark.">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --accent: #06b6d4;
+            --bg-gradient: radial-gradient(circle at top right, #e0e7ff 0%, #f8fafc 45%, #ecfeff 100%);
+            --card: rgba(255, 255, 255, 0.92);
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 12px 32px -12px rgba(79, 70, 229, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Navbar */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(14px);
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+            padding: 0.95rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .badge {
+            background: linear-gradient(90deg, #eef2ff, #e0f2fe);
+            color: var(--primary);
+            border: 1px solid #c7d2fe;
+            padding: 0.32rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1120px;
+            margin: 2.5rem auto;
+            padding: 0 1.25rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin-bottom: 2.2rem;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.9rem, 4.2vw, 2.85rem);
+            font-weight: 800;
+            letter-spacing: -0.9px;
+            line-height: 1.2;
+            margin-bottom: 0.75rem;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--muted);
+            max-width: 660px;
+            margin: 0 auto 1.25rem;
+            font-size: 1.03rem;
+        }
+
+        .trust-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        /* AdSense Placeholder */
+        .ad-slot {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1.5px dashed #cbd5e1;
+            text-align: center;
+            padding: 0.95rem;
+            margin: 1.75rem 0;
+            color: #94a3b8;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border-radius: 14px;
+        }
+
+        /* Section Title */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .section-header span {
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        /* 6 Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 1.35rem;
+            margin-bottom: 2rem;
+        }
+
+        .service-box {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 1.6rem;
+            box-shadow: var(--shadow);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .service-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--card-accent, linear-gradient(90deg, var(--primary), var(--accent)));
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .service-box:hover {
+            transform: translateY(-6px);
+            border-color: #a5b4fc;
+            box-shadow: 0 20px 38px -14px rgba(79, 70, 229, 0.24);
+        }
+
+        .service-box:hover::before {
+            opacity: 1;
+        }
+
+        .box-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.1rem;
+        }
+
+        .icon-wrap {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            background: var(--icon-bg, #eef2ff);
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+        }
+
+        .tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 0.22rem 0.65rem;
+            border-radius: 999px;
+            background: var(--tag-bg, #eef2ff);
+            color: var(--tag-color, var(--primary));
+        }
+
+        .service-box h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 0.45rem;
+            color: var(--text);
+        }
+
+        .service-box p {
+            font-size: 0.91rem;
+            color: var(--muted);
+            margin-bottom: 1.35rem;
+        }
+
+        .box-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 0.9rem;
+            border-top: 1px solid #f1f5f9;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .arrow {
+            transition: transform 0.2s ease;
+        }
+
+        .service-box:hover .arrow {
+            transform: translateX(4px);
+        }
+
+        /* Features / SEO Info Strip */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.1rem;
+            margin-top: 2rem;
+        }
+
+        .info-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+        }
+
+        .info-card h4 {
+            font-size: 0.98rem;
+            font-weight: 800;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-card p {
+            font-size: 0.86rem;
+            color: var(--muted);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2.2rem 1rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.6rem;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        @media (max-width: 640px) {
+            .nav-link { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="index.html" class="logo">⚡ PixelShrink</a>
+    <div class="nav-right">
+        <a href="#tools" class="nav-link">All Tools</a>
+        <a href="#why-us" class="nav-link">Why PixelShrink</a>
+        <span class="badge">100% Free & Private</span>
+    </div>
+</header>
+
+<div class="container">
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-pill">✨ Smart Browser-Based Image Suite • Zero Uploads</div>
+        <h1>Every Image Tool You Need in <span>One Fast Place</span></h1>
+        <p>Select any service below to open its dedicated workspace. Resize, compress, convert formats, or build PDFs directly inside your browser.</p>
+        <div class="trust-row">
+            <span>🔒 100% Local Processing</span>
+            <span>⚡ Bulk ZIP Downloads</span>
+            <span>💎 No Watermark Added</span>
+            <span>📱 Mobile & Desktop Ready</span>
+        </div>
+    </div>
+
+    <div class="ad-slot">Advertisement Space (728x90 Responsive Banner Ad)</div>
+
+    <!-- 6 Services Boxes -->
+    <div class="section-header" id="tools">
+        <h2>Explore Our Image Services</h2>
+        <span>6 Free Tools Available</span>
+    </div>
+
+    <div class="services-grid">
+        <!-- 1. Image Resizer -->
+        <a href="resize.html" class="service-box" style="--icon-bg: #eef2ff; --tag-bg: #eef2ff; --tag-color: #4f46e5; --card-accent: linear-gradient(90deg, #4f46e5, #6366f1);">
+            <div>
+                <div class="box-top">
+                    <div class="icon-wrap">📐</div>
+                    <span class="tag">Popular</span>
+                </div>
+                <h3>Bulk Image Resizer</h3>
+                <p>Resize JPG, PNG, and WebP images to exact pixel width & height or one-click social & blog presets.</p>
+            </div>
+            <div class="box-footer">
+                <span>Launch Resizer</span>
+                <span class="arrow">→</span>
+            </div>
+        </a>
+
+        <!-- 2. Image Compressor -->
+        <a href="compress.html" class="service-box" style="--icon-bg: #ecfdf5; --tag-bg: #dcfce7; --tag-color: #15803d; --card-accent: linear-gradient(90deg, #10b981, #059669);">
+            <div>
+                <div class="box-top">
+                    <div class="icon-wrap">🗜️</div>
+                    <span class="tag">SEO Boost</span>
+                </div>
+                <h3>Image Compressor</h3>
+                <p>Reduce heavy image file sizes by up to 80% without losing visible quality for faster website loading.</p>
+            </div>
+            <div class="box-footer">
+                <span>Launch Compressor</span>
+                <span class="arrow">→</span>
+            </div>
+        </a>
+
+        <!-- 3. WebP / Format Converter -->
+        <a href="convert.html" class="service-box" style="--icon-bg: #ecfeff; --tag-bg: #cffafe; --tag-color: #0e7490; --card-accent: linear-gradient(90deg, #06b6d4, #0891b2);">
+            <div>
+                <div class="box-top">
+                    <div class="icon-wrap">🔄</div>
+                    <span class="tag">Bulk ZIP</span>
+                </div>
+                <h3>WebP & Format Converter</h3>
+                <p>Convert PNG to WebP, WebP to JPG, or JPG to PNG in bulk and download all files together in a ZIP.</p>
+            </div>
+            <div class="box-footer">
+                <span>Launch Converter</span>
+                <span class="arrow">→</span>
+            </div>
+        </a>
+
+        <!-- 4. Images to PDF -->
+        <a href="pdf.html" class="service-box" style="--icon-bg: #fef2f2; --tag-bg: #fee2e2; --tag-color: #b91c1c; --card-accent: linear-gradient(90deg, #ef4444, #dc2626);">
+            <div>
+                <div class="box-top">
+                    <div class="icon-wrap">📄</div>
+                    <span class="tag">1-Click PDF</span>
+                </div>
+                <h3>Images to PDF</h3>
+                <p>Combine multiple photos, receipts, or notes into a single clean, high-resolution PDF document instantly.</p>
+            </div>
+            <div class="box-footer">
+                <span>Create PDF</span>
+                <span class="arrow">→</span>
+            </div>
+        </a>
+
+        <!-- 5. Crop & Rotate Image -->
+        <a href="crop.html" class="service-box" style="--icon-bg: #fffbeb; --tag-bg: #fef3c7; --tag-color: #b45309; --card-accent: linear-gradient(90deg, #f59e0b, #d97706);">
+            <div>
+                <div class="box-top">
+                    <div class="icon-wrap">✂️</div>
+                    <span class="tag">Aspect Ratio</span>
+                </div>
+                <h3>Crop & Rotate Image</h3>
+                <p>Trim unwanted edges using 1:1, 16:9, or 4:5 aspect ratios, rotate 90°, or flip images horizontally.</p>
+            </div>
+            <div class="box-footer">
+                <span>Launch Cropper</span>
+                <span class="arrow">→</span>
+            </div>
+        </a>
+
+        <!-- 6. Add Watermark -->
+        <a href="watermark.html" class="service-box" style="--icon-bg: #f5f3ff; --tag-bg: #ede9fe; --tag-color: #6d28d9; --card-accent: linear-gradient(90deg, #8b5cf6, #7c3aed);">
+            <div>
+                <div class="box-top">
+                    <div class="icon-wrap">💧</div>
+                    <span class="tag">Brand Protect</span>
+                </div>
+                <h3>Bulk Text Watermark</h3>
+                <p>Protect your photos and designs by adding custom text watermarks with adjustable opacity and position.</p>
+            </div>
+            <div class="box-footer">
+                <span>Add Watermark</span>
+                <span class="arrow">→</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="ad-slot">Advertisement Space (In-Content Responsive Ad)</div>
+
+    <!-- Why Us Strip -->
+    <div class="info-grid" id="why-us">
+        <div class="info-card">
+            <h4>🛡️ 100% Private & Secure</h4>
+            <p>Your images never leave your device. Everything is processed right inside your browser.</p>
+        </div>
+        <div class="info-card">
+            <h4>🚀 Lightning Fast Batch Mode</h4>
+            <p>Process dozens of images at once and save time with one-click ZIP downloads.</p>
+        </div>
+        <div class="info-card">
+            <h4>🎯 Built for Creators & Web</h4>
+            <p>Optimized presets and WebP support help improve Google PageSpeed and Core Web Vitals.</p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="resize.html">Image Resizer</a>
+        <a href="compress.html">Compressor</a>
+        <a href="convert.html">Converter</a>
+        <a href="pdf.html">Images to PDF</a>
+    </div>
+    <p>&copy; 2026 PixelShrink Tools. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

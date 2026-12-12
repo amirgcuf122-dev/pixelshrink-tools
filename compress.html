@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bulk Image Compressor — Reduce Image Size Online | PixelShrink</title>
+  <meta name="description" content="Compress JPG, PNG, and WebP images online by up to 80% without losing visible quality. 100% private browser-based bulk image optimizer." />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --accent: #4f46e5;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: rgba(148, 163, 184, 0.25);
+      --glass: rgba(255, 255, 255, 0.84);
+      --glass-strong: rgba(255, 255, 255, 0.96);
+      --shadow: 0 20px 45px -20px rgba(16, 185, 129, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(79, 70, 229, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(6, 182, 212, 0.10), transparent 45%),
+        #f8fafc;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.78);
+      border-bottom: 1px solid var(--line);
+      padding: 0.95rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-decoration: none;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 0.48rem 1rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 2.2rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--glass-strong);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      box-shadow: 0 6px 18px -8px rgba(16, 185, 129, 0.25);
+      margin-bottom: 0.85rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 2.75rem);
+      font-weight: 850;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+      margin-bottom: 0.55rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--primary-dark), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+      font-size: 0.98rem;
+    }
+
+    .panel {
+      backdrop-filter: blur(14px);
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.4rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: #334155;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip:hover, .chip.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 14px -6px rgba(16, 185, 129, 0.55);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.15rem;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .q-pill {
+      background: #dcfce7;
+      color: #166534;
+      padding: 0.1rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+    }
+
+    select {
+      padding: 0.65rem 0.8rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+
+    .drop-box {
+      backdrop-filter: blur(14px);
+      background: var(--glass);
+      border: 2px dashed rgba(16, 185, 129, 0.5);
+      border-radius: 24px;
+      padding: 3.1rem 1.4rem;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.22s ease;
+    }
+
+    .drop-box:hover, .drop-box.drag {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .drop-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 0.9rem;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(79, 70, 229, 0.12));
+      border: 1px solid rgba(16, 185, 129, 0.24);
+    }
+
+    .drop-box h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+
+    .drop-box p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    #fileInput { display: none; }
+
+    .actions {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1rem 1.3rem;
+      margin: 1.4rem 0;
+      box-shadow: 0 10px 25px -15px rgba(15, 23, 42, 0.15);
+    }
+
+    .summary-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .total-saved-pill {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 0.62rem 1.15rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      box-shadow: 0 8px 18px -8px rgba(16, 185, 129, 0.55);
+      transition: transform 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-indigo {
+      background: linear-gradient(135deg, #4f46e5, #4338ca);
+      box-shadow: 0 8px 18px -8px rgba(79, 70, 229, 0.55);
+    }
+
+    .btn-light {
+      background: #f1f5f9;
+      color: #334155;
+      box-shadow: none;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .item {
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 0.95rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 24px -18px rgba(15, 23, 42, 0.25);
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+    }
+
+    .thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .name {
+      font-weight: 750;
+      font-size: 0.94rem;
+    }
+
+    .meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.18rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .save-pill {
+      background: #dcfce7;
+      color: #166534;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.74rem;
+    }
+
+    .seo-card {
+      backdrop-filter: blur(12px);
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1.65rem 1.85rem;
+      margin-top: 2.2rem;
+    }
+
+    .seo-card h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .seo-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">⚡ PixelShrink</a>
+    <a href="index.html" class="back-btn">← All Services</a>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="badge">🗜️ Smart Lossy &amp; WebP Optimizer • Zero Server Uploads</div>
+      <h1>Compress Images Without <span>Losing Sharpness</span></h1>
+      <p>Shrink heavy JPG, PNG, and WebP photos by up to 80% for faster websites, blogs, and email sharing.</p>
+    </div>
+
+    <div class="panel">
+      <div class="chips" id="modeChips">
+        <button type="button" class="chip" data-q="55">Extreme Shrink (55%)</button>
+        <button type="button" class="chip active" data-q="78">Balanced SEO (78%)</button>
+        <button type="button" class="chip" data-q="90">High Clarity (90%)</button>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="qRange">
+            <span>Compression Strength</span>
+            <span class="q-pill" id="qLabel">78%</span>
+          </label>
+          <input type="range" id="qRange" min="15" max="100" value="78" />
+        </div>
+
+        <div class="field">
+          <label for="fmtSelect">Output Format</label>
+          <select id="fmtSelect">
+            <option value="image/webp">WebP (Smallest File Size)</option>
+            <option value="image/jpeg">JPG / JPEG</option>
+            <option value="image/png">PNG</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="maxWSelect">Max Width Limit</label>
+          <select id="maxWSelect">
+            <option value="0">Keep Original Dimensions</option>
+            <option value="1920">1920px (Full HD)</option>
+            <option value="1200">1200px (Blog / Article)</option>
+            <option value="800">800px (Lightweight Web)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="drop-box" id="dropBox">
+      <div class="drop-icon">🗜️</div>
+      <h3>Drop your images here or click to browse</h3>
+      <p>Supports JPG, PNG, and WebP • Compress dozens of photos simultaneously</p>
+      <input type="file" id="fileInput" accept="image/*" multiple />
+    </div>
+
+    <div class="actions" id="actions">
+      <div class="summary-group">
+        <span id="countText" style="font-weight:800;">0 image(s) compressed</span>
+        <span class="total-saved-pill" id="totalSavedPill">Saved 0 KB</span>
+      </div>
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+        <button type="button" class="btn btn-light" id="clearBtn">Clear All</button>
+        <button type="button" class="btn btn-indigo" id="zipBtn">⬇ Download ZIP</button>
+      </div>
+    </div>
+
+    <div class="results" id="results"></div>
+
+    <section class="seo-card">
+      <h2>Why Compress Images Before Publishing Online?</h2>
+      <p>Large uncompressed photos slow down page load speeds and hurt Core Web Vitals. PixelShrink optimizes every image directly in your browser using modern WebP and JPEG encoding—keeping your visuals crisp while drastically cutting bandwidth and storage size.</p>
+    </section>
+  </main>
+
+  <script>
+    const chips = document.querySelectorAll('.chip');
+    const qRange = document.getElementById('qRange');
+    const qLabel = document.getElementById('qLabel');
+    const fmtSelect = document.getElementById('fmtSelect');
+    const maxWSelect = document.getElementById('maxWSelect');
+    const dropBox = document.getElementById('dropBox');
+    const fileInput = document.getElementById('fileInput');
+    const actions = document.getElementById('actions');
+    const countText = document.getElementById('countText');
+    const totalSavedPill = document.getElementById('totalSavedPill');
+    const results = document.getElementById('results');
+    const zipBtn = document.getElementById('zipBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    let items = [];
+    let totalBefore = 0;
+    let totalAfter = 0;
+
+    qRange.addEventListener('input', () => {
+      qLabel.textContent = qRange.value + '%';
+      chips.forEach(c => c.classList.remove('active'));
+    });
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        qRange.value = chip.dataset.q;
+        qLabel.textContent = chip.dataset.q + '%';
+      });
+    });
+
+    dropBox.addEventListener('click', () => fileInput.click());
+    dropBox.addEventListener('dragover', (e) => { e.preventDefault(); dropBox.classList.add('drag'); });
+    dropBox.addEventListener('dragleave', () => dropBox.classList.remove('drag'));
+    dropBox.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropBox.classList.remove('drag');
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    function fmtSize(bytes) {
+      if (!bytes) return '0 KB';
+      return bytes >= 1048576
+        ? (bytes / 1048576).toFixed(2) + ' MB'
+        : (bytes / 1024).toFixed(1) + ' KB';
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      actions.style.display = 'flex';
+
+      for (const file of files) {
+        await compressOne(file);
+      }
+
+      countText.textContent = `${items.length} image(s) compressed`;
+      const savedBytes = Math.max(0, totalBefore - totalAfter);
+      const savedPct = totalBefore > 0 ? Math.max(0, Math.round((savedBytes / totalBefore) * 100)) : 0;
+      totalSavedPill.textContent = `Saved ${fmtSize(savedBytes)} (${savedPct}%)`;
+    }
+
+    function compressOne(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            const maxW = parseInt(maxWSelect.value, 10);
+
+            if (maxW > 0 && w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+
+            const mime = fmtSelect.value;
+            const quality = parseInt(qRange.value, 10) / 100;
+            const ext = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
+            const outName = file.name.replace(/\.[^/.]+$/, '') + `-compressed.${ext}`;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+            canvas.toBlob((blob) => {
+              const url = URL.createObjectURL(blob);
+              items.push({ name: outName, blob });
+              totalBefore += file.size;
+              totalAfter += blob.size;
+
+              const pct = Math.max(0, Math.round(((file.size - blob.size) / file.size) * 100));
+
+              results.insertAdjacentHTML('beforeend', `
+                <div class="item">
+                  <div class="item-left">
+                    <img src="${url}" class="thumb" alt="Preview" />
+                    <div>
+                      <div class="name">${outName}</div>
+                      <div class="meta">
+                        <span>${fmtSize(file.size)} → <strong>${fmtSize(blob.size)}</strong></span>
+                        <span class="save-pill">-${pct}% saved</span>
+                      </div>
+                    </div>
+                  </div>
+                  <a href="${url}" download="${outName}" class="btn">⬇ Download</a>
+                </div>
+              `);
+              resolve();
+            }, mime, quality);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    zipBtn.addEventListener('click', async () => {
+      if (!items.length || !window.JSZip) return;
+      const zip = new JSZip();
+      items.forEach(it => zip.file(it.name, it.blob));
+      const content = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(content);
+      a.download = 'PixelShrink-Compressed.zip';
+      a.click();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      items = [];
+      totalBefore = 0;
+      totalAfter = 0;
+      results.innerHTML = '';
+      actions.style.display = 'none';
+      fileInput.value = '';
+    });
+  </script>
+</body>
+</html>
