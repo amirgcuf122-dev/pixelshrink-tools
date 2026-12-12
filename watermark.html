@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bulk Text Watermark Tool — Protect Your Images | PixelShrink</title>
+  <meta name="description" content="Add custom text watermarks to multiple JPG, PNG, and WebP images at once. Customize opacity, color, size, and position with one-click ZIP download." />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --primary: #8b5cf6;
+      --primary-dark: #7c3aed;
+      --accent: #4f46e5;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: rgba(148, 163, 184, 0.25);
+      --glass: rgba(255, 255, 255, 0.84);
+      --glass-strong: rgba(255, 255, 255, 0.96);
+      --shadow: 0 20px 45px -20px rgba(139, 92, 246, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(139, 92, 246, 0.15), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(79, 70, 229, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(6, 182, 212, 0.10), transparent 45%),
+        #f8fafc;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.78);
+      border-bottom: 1px solid var(--line);
+      padding: 0.95rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-decoration: none;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 0.48rem 1rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 2.2rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--glass-strong);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      box-shadow: 0 6px 18px -8px rgba(139, 92, 246, 0.28);
+      margin-bottom: 0.85rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.2vw, 2.75rem);
+      font-weight: 850;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+      margin-bottom: 0.55rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--primary-dark), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+      font-size: 0.98rem;
+    }
+
+    .panel {
+      backdrop-filter: blur(14px);
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.4rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.15rem;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill-val {
+      background: #ede9fe;
+      color: #6d28d9;
+      padding: 0.1rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+    }
+
+    select, input[type="text"] {
+      padding: 0.65rem 0.8rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 41px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 0.25rem;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+
+    .drop-box {
+      backdrop-filter: blur(14px);
+      background: var(--glass);
+      border: 2px dashed rgba(139, 92, 246, 0.5);
+      border-radius: 24px;
+      padding: 3.1rem 1.4rem;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.22s ease;
+    }
+
+    .drop-box:hover, .drop-box.drag {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .drop-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 0.9rem;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(79, 70, 229, 0.12));
+      border: 1px solid rgba(139, 92, 246, 0.25);
+    }
+
+    .drop-box h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+
+    .drop-box p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    #fileInput { display: none; }
+
+    .actions {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1rem 1.3rem;
+      margin: 1.4rem 0;
+      box-shadow: 0 10px 25px -15px rgba(15, 23, 42, 0.15);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 0.62rem 1.15rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      box-shadow: 0 8px 18px -8px rgba(124, 58, 237, 0.6);
+      transition: transform 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-indigo {
+      background: linear-gradient(135deg, #4f46e5, #4338ca);
+      box-shadow: 0 8px 18px -8px rgba(79, 70, 229, 0.55);
+    }
+
+    .btn-light {
+      background: #f1f5f9;
+      color: #334155;
+      box-shadow: none;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .item {
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 0.95rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 24px -18px rgba(15, 23, 42, 0.25);
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+    }
+
+    .thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .name {
+      font-weight: 750;
+      font-size: 0.94rem;
+    }
+
+    .meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.18rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .wm-pill {
+      background: #ede9fe;
+      color: #6d28d9;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.74rem;
+    }
+
+    .seo-card {
+      backdrop-filter: blur(12px);
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1.65rem 1.85rem;
+      margin-top: 2.2rem;
+    }
+
+    .seo-card h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .seo-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">⚡ PixelShrink</a>
+    <a href="index.html" class="back-btn">← All Services</a>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="badge">💧 Batch Brand Protection • Zero Server Uploads</div>
+      <h1>Protect Your Photos With <span>Custom Watermarks</span></h1>
+      <p>Stamp your brand name, website URL, or copyright text across dozens of images in seconds.</p>
+    </div>
+
+    <div class="panel">
+      <div class="grid">
+        <div class="field">
+          <label for="wmText">Watermark Text</label>
+          <input type="text" id="wmText" value="© PixelShrink" placeholder="Enter your brand or text" />
+        </div>
+
+        <div class="field">
+          <label for="posSelect">Position</label>
+          <select id="posSelect">
+            <option value="br">Bottom Right</option>
+            <option value="bl">Bottom Left</option>
+            <option value="center">Center</option>
+            <option value="tr">Top Right</option>
+            <option value="tl">Top Left</option>
+            <option value="tile">Diagonal Repeated</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="opacityRange">
+            <span>Opacity</span>
+            <span class="pill-val" id="opacityLabel">55%</span>
+          </label>
+          <input type="range" id="opacityRange" min="10" max="100" value="55" />
+        </div>
+
+        <div class="field">
+          <label for="colorInput">Text Color</label>
+          <input type="color" id="colorInput" value="#ffffff" />
+        </div>
+      </div>
+    </div>
+
+    <div class="drop-box" id="dropBox">
+      <div class="drop-icon">💧</div>
+      <h3>Drop your images here or click to browse</h3>
+      <p>Supports JPG, PNG, and WebP • Batch watermark &amp; download as ZIP</p>
+      <input type="file" id="fileInput" accept="image/*" multiple />
+    </div>
+
+    <div class="actions" id="actions">
+      <span id="countText" style="font-weight:800;">0 image(s) watermarked</span>
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+        <button type="button" class="btn btn-light" id="clearBtn">Clear All</button>
+        <button type="button" class="btn btn-indigo" id="zipBtn">⬇ Download ZIP</button>
+      </div>
+    </div>
+
+    <div class="results" id="results"></div>
+
+    <section class="seo-card">
+      <h2>Batch Image Watermarking for Creators &amp; Photographers</h2>
+      <p>Prevent unauthorized reuse of your portfolio, product photography, or social media graphics by stamping clean, semi-transparent text watermarks across multiple files locally in your browser.</p>
+    </section>
+  </main>
+
+  <script>
+    const wmText = document.getElementById('wmText');
+    const posSelect = document.getElementById('posSelect');
+    const opacityRange = document.getElementById('opacityRange');
+    const opacityLabel = document.getElementById('opacityLabel');
+    const colorInput = document.getElementById('colorInput');
+    const dropBox = document.getElementById('dropBox');
+    const fileInput = document.getElementById('fileInput');
+    const actions = document.getElementById('actions');
+    const countText = document.getElementById('countText');
+    const results = document.getElementById('results');
+    const zipBtn = document.getElementById('zipBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    let items = [];
+
+    opacityRange.addEventListener('input', () => {
+      opacityLabel.textContent = opacityRange.value + '%';
+    });
+
+    dropBox.addEventListener('click', () => fileInput.click());
+    dropBox.addEventListener('dragover', (e) => { e.preventDefault(); dropBox.classList.add('drag'); });
+    dropBox.addEventListener('dragleave', () => dropBox.classList.remove('drag'));
+    dropBox.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropBox.classList.remove('drag');
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    function fmtSize(bytes) {
+      if (!bytes) return '0 KB';
+      return bytes >= 1048576
+        ? (bytes / 1048576).toFixed(2) + ' MB'
+        : (bytes / 1024).toFixed(1) + ' KB';
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      actions.style.display = 'flex';
+
+      for (const file of files) {
+        await applyWatermark(file);
+      }
+      countText.textContent = `${items.length} image(s) watermarked`;
+    }
+
+    function applyWatermark(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+
+            ctx.drawImage(img, 0, 0);
+
+            const text = wmText.value.trim() || '© PixelShrink';
+            const pos = posSelect.value;
+            const alpha = parseInt(opacityRange.value, 10) / 100;
+            const color = colorInput.value;
+
+            const fontSize = Math.max(18, Math.round(Math.min(img.width, img.height) * 0.045));
+            ctx.font = `700 ${fontSize}px 'Segoe UI', sans-serif`;
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = Math.round(fontSize * 0.18);
+
+            const pad = Math.round(fontSize * 0.8);
+
+            if (pos === 'tile') {
+              ctx.save();
+              ctx.translate(img.width / 2, img.height / 2);
+              ctx.rotate((-28 * Math.PI) / 180);
+              const stepX = ctx.measureText(text).width + fontSize * 2.5;
+              const stepY = fontSize * 3.5;
+              const diag = Math.hypot(img.width, img.height);
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              for (let x = -diag; x < diag; x += stepX) {
+                for (let y = -diag; y < diag; y += stepY) {
+                  ctx.fillText(text, x, y);
+                }
+              }
+              ctx.restore();
+            } else {
+              let x = img.width / 2;
+              let y = img.height / 2;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+
+              if (pos === 'br') {
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'bottom';
+                x = img.width - pad;
+                y = img.height - pad;
+              } else if (pos === 'bl') {
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'bottom';
+                x = pad;
+                y = img.height - pad;
+              } else if (pos === 'tr') {
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'top';
+                x = img.width - pad;
+                y = pad;
+              } else if (pos === 'tl') {
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                x = pad;
+                y = pad;
+              }
+              ctx.fillText(text, x, y);
+            }
+
+            const outName = file.name.replace(/\.[^/.]+$/, '') + '-watermarked.jpg';
+            canvas.toBlob((blob) => {
+              const url = URL.createObjectURL(blob);
+              items.push({ name: outName, blob });
+
+              results.insertAdjacentHTML('beforeend', `
+                <div class="item">
+                  <div class="item-left">
+                    <img src="${url}" class="thumb" alt="Preview" />
+                    <div>
+                      <div class="name">${outName}</div>
+                      <div class="meta">
+                        <span>${fmtSize(blob.size)}</span>
+                        <span class="wm-pill">Watermarked</span>
+                      </div>
+                    </div>
+                  </div>
+                  <a href="${url}" download="${outName}" class="btn">⬇ Download</a>
+                </div>
+              `);
+              resolve();
+            }, 'image/jpeg', 0.92);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    zipBtn.addEventListener('click', async () => {
+      if (!items.length || !window.JSZip) return;
+      const zip = new JSZip();
+      items.forEach(it => zip.file(it.name, it.blob));
+      const content = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(content);
+      a.download = 'PixelShrink-Watermarked.zip';
+      a.click();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      items = [];
+      results.innerHTML = '';
+      actions.style.display = 'none';
+      fileInput.value = '';
+    });
+  </script>
+</body>
+</html>
